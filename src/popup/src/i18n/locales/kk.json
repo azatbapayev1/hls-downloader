@@ -1,0 +1,82 @@
+{
+  "header": {
+    "title": "Курс жүктеуші",
+    "settings": "Баптаулар",
+    "language": "Тіл"
+  },
+  "language": {
+    "ru": "Русский",
+    "kk": "Қазақша",
+    "en": "English"
+  },
+  "videos": {
+    "empty": "Бейне табылмады",
+    "emptyHint": "Бейнесі бар курс бетін ашыңыз — ол осы жерде автоматты түрде көрінеді.",
+    "download": "Жүктеу",
+    "downloading": "Жүктелуде…",
+    "advanced": "Қосымша",
+    "hideAdvanced": "Жасыру",
+    "addUrl": "Сілтеме қосу",
+    "pasteUrl": ".m3u8 сілтемесін қойыңыз",
+    "add": "Қосу",
+    "directSource": "Тікелей сілтеме",
+    "detectedSource": "Дереккөз",
+    "detectedAt": "{{time}}-те табылды",
+    "copyUrl": "URL көшіру",
+    "copied": "Көшірілді",
+    "clear": "Тазалау",
+    "encryptionBlocked": "DRM қорғалған — жүктеу мүмкін емес.",
+    "checkingEncryption": "Шифрлау тексерілуде…",
+    "loading": "Жүктелуде…",
+    "preparing": "Дайындалуда…"
+  },
+  "job": {
+    "init": "Дайындау",
+    "queued": "Кезекте",
+    "downloading": "Жүктеу",
+    "ready": "Дайын",
+    "saving": "Сақталуда…",
+    "error": "Қате",
+    "done": "Сақталды",
+    "cancel": "Болдырмау",
+    "remove": "Жою",
+    "retry": "Қайталау",
+    "saveAs": "Қалай сақтау…",
+    "fragments": "{{done}} / {{total}} фрагмент",
+    "failed": "Жүктеу сәтсіз. Қайталаңыз немесе жойыңыз.",
+    "stored": "{{size}} сақталды",
+    "notStored": "Әлі сақталмаған"
+  },
+  "settings": {
+    "title": "Баптаулар",
+    "language": "Интерфейс тілі",
+    "languageHint": "Бірден өзгереді",
+    "preferredAudio": "Қалаулы аудио тілі",
+    "preferredAudioHint": "Аудионы автотаңдауға қолданылады",
+    "audioAuto": "Авто (таңдаусыз)",
+    "audioRu": "Орысша",
+    "audioKk": "Қазақша",
+    "audioEn": "Ағылшынша",
+    "activeDownloads": "Белсенді жүктеулер",
+    "activeDownloadsHint": "Бір уақытта қанша тапсырма орындалады",
+    "unlimited": "Шексіз",
+    "concurrency": "Қатарлас фрагменттер",
+    "concurrencyHint": "Бір уақытта қанша фрагмент жүктеледі",
+    "fetchAttempts": "Жүктеу талпыныстары",
+    "fetchAttemptsHint": "Қате болғанда қайталау саны",
+    "saveDialog": "Сақтау терезесі",
+    "saveDialogHint": "Сақтаудан бұрын орынды сұрау",
+    "autoDelete": "Сақтаудан кейін авто-жою",
+    "autoDeleteHint": "Файл сақталғаннан кейін деректі жою",
+    "close": "Жабу",
+    "credits": "Ашық бастапқы код. Түпнұсқа: HLS Downloader."
+  },
+  "storage": {
+    "low": "Орын аз",
+    "using": "{{used}} қолданылған",
+    "free": "{{free}} бос",
+    "clean": "Қазір тазалау",
+    "confirm": "Растау",
+    "cancel": "Болдырмау"
+  }
+}

@@ -5,6 +5,19 @@ import { Level, Playlist } from "@hls-downloader/core/lib/entities";
 import { useSelector } from "react-redux";
 import { RootState } from "@hls-downloader/core/lib/store/root-reducer";
 
+export function selectBestVideoLevel(
+  videoLevels: Level[] = []
+): string | undefined {
+  if (!videoLevels || videoLevels.length === 0) {
+    return;
+  }
+  return [...videoLevels].sort((a, b) => {
+    const bitrateDiff = (b.bitrate ?? 0) - (a.bitrate ?? 0);
+    if (bitrateDiff !== 0) return bitrateDiff;
+    return (b.width ?? 0) - (a.width ?? 0);
+  })[0]?.id;
+}
+
 export function selectPreferredAudioLevel(
   audioLevels: Level[] = [],
   preferredLanguage?: string | null

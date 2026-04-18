@@ -1,0 +1,82 @@
+{
+  "header": {
+    "title": "Загрузчик курсов",
+    "settings": "Настройки",
+    "language": "Язык"
+  },
+  "language": {
+    "ru": "Русский",
+    "kk": "Қазақша",
+    "en": "English"
+  },
+  "videos": {
+    "empty": "Видео не найдены",
+    "emptyHint": "Откройте страницу курса с видео — оно появится здесь автоматически.",
+    "download": "Скачать",
+    "downloading": "Загрузка…",
+    "advanced": "Дополнительно",
+    "hideAdvanced": "Скрыть",
+    "addUrl": "Добавить URL",
+    "pasteUrl": "Вставьте ссылку на .m3u8",
+    "add": "Добавить",
+    "directSource": "Прямая ссылка",
+    "detectedSource": "Источник",
+    "detectedAt": "Найдено в {{time}}",
+    "copyUrl": "Копировать URL",
+    "copied": "Скопировано",
+    "clear": "Очистить",
+    "encryptionBlocked": "Защищено DRM — скачивание невозможно.",
+    "checkingEncryption": "Проверка шифрования…",
+    "loading": "Загрузка…",
+    "preparing": "Подготовка…"
+  },
+  "job": {
+    "init": "Подготовка",
+    "queued": "В очереди",
+    "downloading": "Скачивание",
+    "ready": "Готово",
+    "saving": "Сохранение…",
+    "error": "Ошибка",
+    "done": "Сохранено",
+    "cancel": "Отмена",
+    "remove": "Удалить",
+    "retry": "Повторить",
+    "saveAs": "Сохранить как…",
+    "fragments": "{{done}} / {{total}} фрагментов",
+    "failed": "Не удалось скачать. Повторите или удалите.",
+    "stored": "{{size}} сохранено",
+    "notStored": "Ещё не сохранено"
+  },
+  "settings": {
+    "title": "Настройки",
+    "language": "Язык интерфейса",
+    "languageHint": "Меняется мгновенно",
+    "preferredAudio": "Предпочитаемый язык аудио",
+    "preferredAudioHint": "Используется для авто-выбора аудио",
+    "audioAuto": "Авто (без предпочтений)",
+    "audioRu": "Русский",
+    "audioKk": "Казахский",
+    "audioEn": "Английский",
+    "activeDownloads": "Активные загрузки",
+    "activeDownloadsHint": "Сколько задач выполнять одновременно",
+    "unlimited": "Без ограничений",
+    "concurrency": "Параллельные фрагменты",
+    "concurrencyHint": "Сколько фрагментов скачивать параллельно",
+    "fetchAttempts": "Попытки загрузки",
+    "fetchAttemptsHint": "Количество повторов при ошибке",
+    "saveDialog": "Диалог сохранения",
+    "saveDialogHint": "Спрашивать путь перед сохранением",
+    "autoDelete": "Авто-удаление после сохранения",
+    "autoDeleteHint": "Удалять данные после сохранения файла",
+    "close": "Закрыть",
+    "credits": "Открытый исходный код. Оригинал: HLS Downloader."
+  },
+  "storage": {
+    "low": "Мало места",
+    "using": "Использовано {{used}}",
+    "free": "Свободно {{free}}",
+    "clean": "Очистить сейчас",
+    "confirm": "Подтвердить",
+    "cancel": "Отмена"
+  }
+}

@@ -1,7 +1,9 @@
-import { Button, Switch, Input, Card } from "@hls-downloader/design-system";
+import { Button, Switch, Card } from "@hls-downloader/design-system";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import StorageSummary from "../Storage/StorageSummary";
 import { StorageState } from "@hls-downloader/core/lib/store/slices/storage-slice";
+import LanguageSwitcher from "../../components/LanguageSwitcher";
 
 interface Props {
   concurrency: number;
@@ -26,37 +28,12 @@ interface Props {
   onRefreshStorage: () => void;
 }
 
-const LANG_OPTIONS = [
-  { code: "", label: "Auto (no preference)" },
-  { code: "eng", label: "English" },
-  { code: "spa", label: "Spanish" },
-  { code: "fra", label: "French" },
-  { code: "deu", label: "German" },
-  { code: "ita", label: "Italian" },
-  { code: "por", label: "Portuguese" },
-  { code: "rus", label: "Russian" },
-  { code: "zho", label: "Chinese" },
-  { code: "jpn", label: "Japanese" },
-  { code: "kor", label: "Korean" },
-  { code: "hin", label: "Hindi" },
-  { code: "ara", label: "Arabic" },
-  { code: "tur", label: "Turkish" },
-  { code: "pol", label: "Polish" },
-  { code: "nld", label: "Dutch" },
-  { code: "swe", label: "Swedish" },
-  { code: "nor", label: "Norwegian" },
-  { code: "dan", label: "Danish" },
-  { code: "fin", label: "Finnish" },
-  { code: "heb", label: "Hebrew" },
-  { code: "tha", label: "Thai" },
-  { code: "vie", label: "Vietnamese" },
-  { code: "ind", label: "Indonesian" },
-  { code: "ron", label: "Romanian" },
-  { code: "hun", label: "Hungarian" },
-  { code: "ces", label: "Czech" },
-  { code: "ell", label: "Greek" },
-  { code: "ukr", label: "Ukrainian" },
-];
+const AUDIO_LANGUAGE_KEYS = [
+  { code: "", labelKey: "settings.audioAuto" },
+  { code: "rus", labelKey: "settings.audioRu" },
+  { code: "kaz", labelKey: "settings.audioKk" },
+  { code: "eng", labelKey: "settings.audioEn" },
+] as const;
 
 const SettingsView = ({
   concurrency,
@@ -80,9 +57,9 @@ const SettingsView = ({
   onCleanupStorage,
   onRefreshStorage,
 }: Props) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col px-4 pb-4 space-y-4">
-      <h2 className="text-lg font-semibold">Settings</h2>
       <StorageSummary
         compact
         usedBytes={storage.totalUsedBytes}
@@ -97,11 +74,49 @@ const SettingsView = ({
         onRefresh={onRefreshStorage}
       />
       <div className="space-y-3">
+        <Card className="gap-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">{t("settings.language")}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {t("settings.languageHint")}
+            </p>
+          </div>
+          <div className="w-full">
+            <LanguageSwitcher variant="row" />
+          </div>
+        </Card>
+
+        <Card className="gap-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">
+              {t("settings.preferredAudio")}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {t("settings.preferredAudioHint")}
+            </p>
+          </div>
+          <div className="w-full border rounded-md">
+            <select
+              className="w-full p-2 text-sm bg-background text-foreground border-r-8 border-r-transparent"
+              value={preferredAudioLanguage ?? ""}
+              onChange={(e) =>
+                onSetPreferredAudioLanguage(e.target.value || null)
+              }
+            >
+              {AUDIO_LANGUAGE_KEYS.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {t(option.labelKey)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </Card>
+
         <Card className="flex-row items-center justify-between gap-2">
           <div className="flex flex-col">
-            <p className="text-sm font-medium">Active downloads</p>
+            <p className="text-sm font-medium">{t("settings.activeDownloads")}</p>
             <p className="text-[11px] text-muted-foreground">
-              Limit how many jobs run at once
+              {t("settings.activeDownloadsHint")}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -111,7 +126,7 @@ const SettingsView = ({
               aria-label="set active downloads to unlimited"
               onClick={onActiveDownloadsUnlimited}
             >
-              Unlimited
+              {t("settings.unlimited")}
             </Button>
             <Button
               size="sm"
@@ -146,9 +161,9 @@ const SettingsView = ({
 
         <Card className="flex-row items-center justify-between gap-2">
           <div className="flex flex-col">
-            <p className="text-sm font-medium">Fragment concurrency</p>
+            <p className="text-sm font-medium">{t("settings.concurrency")}</p>
             <p className="text-[11px] text-muted-foreground">
-              Number of fragments fetched in parallel
+              {t("settings.concurrencyHint")}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -178,9 +193,9 @@ const SettingsView = ({
 
         <Card className="flex-row items-center justify-between gap-2">
           <div className="flex flex-col">
-            <p className="text-sm font-medium">Fetch attempts</p>
+            <p className="text-sm font-medium">{t("settings.fetchAttempts")}</p>
             <p className="text-[11px] text-muted-foreground">
-              Retry count per fragment request
+              {t("settings.fetchAttemptsHint")}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -210,9 +225,9 @@ const SettingsView = ({
 
         <Card className="flex-row items-center justify-between gap-2">
           <div className="flex flex-col">
-            <p className="text-sm font-medium">Save dialog</p>
+            <p className="text-sm font-medium">{t("settings.saveDialog")}</p>
             <p className="text-[11px] text-muted-foreground">
-              Ask for a location before saving files
+              {t("settings.saveDialogHint")}
             </p>
           </div>
           <Switch
@@ -224,9 +239,9 @@ const SettingsView = ({
 
         <Card className="flex-row items-center justify-between gap-2">
           <div className="flex flex-col">
-            <p className="text-sm font-medium">Auto delete after save</p>
+            <p className="text-sm font-medium">{t("settings.autoDelete")}</p>
             <p className="text-[11px] text-muted-foreground">
-              Remove downloaded data after saving
+              {t("settings.autoDeleteHint")}
             </p>
           </div>
           <Switch
@@ -236,29 +251,9 @@ const SettingsView = ({
           ></Switch>
         </Card>
 
-        <Card className="gap-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Preferred audio language</p>
-            <p className="text-[11px] text-muted-foreground">
-              Used to auto-pick audio when available
-            </p>
-          </div>
-          <div className="flex-1 min-w-[240px] border rounded-md">
-            <select
-              className="w-full p-2 text-sm bg-background text-foreground border-r-8 border-r-transparent"
-              value={preferredAudioLanguage ?? ""}
-              onChange={(e) =>
-                onSetPreferredAudioLanguage(e.target.value || null)
-              }
-            >
-              {LANG_OPTIONS.map((option) => (
-                <option key={option.code} value={option.code}>
-                  {option.label} {option.code ? `(${option.code})` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-        </Card>
+        <p className="text-[11px] text-muted-foreground text-center pt-2">
+          {t("settings.credits")}
+        </p>
       </div>
     </div>
   );

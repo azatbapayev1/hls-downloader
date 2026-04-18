@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Загрузчик курсов",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Скачивайте видео с курсов в один клик. Простой интерфейс, поддержка русского, казахского и английского.",
+    "description": "Extension description"
+  }
+}
