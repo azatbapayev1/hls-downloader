@@ -3,19 +3,11 @@ import {
   Playlist,
   PlaylistStatus,
 } from "@hls-downloader/core/lib/entities";
-import { Button, ScrollArea, Card } from "@hls-downloader/design-system";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  Video,
-  Music2,
-  Subtitles,
-  Clipboard,
-  Gauge,
-  PlayCircle,
-  ChevronDown,
-} from "lucide-react";
+import { Button } from "@hls-downloader/design-system";
+import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Video, Music2, Subtitles, Clipboard, Loader2 } from "lucide-react";
 import { formatBytes } from "../../utils/format-bytes";
-import PlaylistPreview from "../Sniffer/PlaylistPreview";
 
 interface Props {
   playlist?: Playlist | null;
@@ -50,8 +42,6 @@ interface Props {
 }
 
 const PlaylistView = ({
-  playlist,
-  status,
   videoLevels,
   audioLevels,
   subtitleLevels,
@@ -63,340 +53,207 @@ const PlaylistView = ({
   onSelectSubtitle,
   onDownload,
   canDownload,
-  onBack,
-  encryptionSummaries: _encryptionSummaries,
+  status,
   inspectionPending,
   encryptionBlocked,
   estimate,
 }: Props) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState<"video" | "audio" | "subtitle" | null>(
     null
   );
-  const copyTimeout = useRef<NodeJS.Timeout | null>(null);
-  const [showPreview, setShowPreview] = useState(false);
+  const copyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    setShowPreview(false);
-  }, [playlist?.id]);
   if (!status) {
     return null;
   }
 
   if (status.status === "fetching") {
     return (
-      <div className="flex items-center text-sm text-muted-foreground">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-4 h-4 mr-2 animate-spin"
-        >
-          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-        </svg>
-        Loading...
+      <div className="flex items-center text-xs text-muted-foreground p-3">
+        <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" />
+        {t("videos.loading")}
       </div>
     );
   }
 
-  if (status.status === "ready") {
-    const selectedVideo = videoLevels.find((v) => v.id === selectedVideoId);
-    const selectedAudio = audioLevels.find((a) => a.id === selectedAudioId);
-    const selectedSubtitle = subtitleLevels.find(
-      (s) => s.id === selectedSubtitleId
-    );
+  if (status.status !== "ready") {
+    return null;
+  }
 
-    function handleSelectVideo(id: string) {
-      onSelectVideo(id);
-    }
+  const selectedVideo = videoLevels.find((v) => v.id === selectedVideoId);
+  const selectedAudio = audioLevels.find((a) => a.id === selectedAudioId);
+  const selectedSubtitle = subtitleLevels.find(
+    (s) => s.id === selectedSubtitleId
+  );
 
-    function handleSelectAudio(id: string) {
-      onSelectAudio(id);
-    }
+  function copy(value: string | undefined, kind: "video" | "audio" | "subtitle") {
+    if (!value) return;
+    if (copyTimeout.current) clearTimeout(copyTimeout.current);
+    void navigator.clipboard?.writeText(value);
+    setCopied(kind);
+    copyTimeout.current = setTimeout(() => setCopied(null), 1200);
+  }
 
-    function getVideoDetails(item: Level) {
-      return [
-        item.width && item.height ? `${item.width}×${item.height}` : undefined,
-        item.bitrate
-          ? `${(item.bitrate / 1024 / 1024).toFixed(1)} mbps`
-          : undefined,
-        item.fps ? `${item.fps} fps` : undefined,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-    }
-
-    function getAudioDetails(item: Level) {
-      return [
-        item.language,
-        item.name && item.name !== item.language ? item.name : undefined,
-        item.channels ? `${item.channels}ch` : undefined,
-        item.bitrate
-          ? `${(item.bitrate / 1024 / 1024).toFixed(1)} mbps`
-          : undefined,
-        item.isDefault ? "default" : undefined,
-        item.autoSelect ? "auto" : undefined,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-    }
-
-    function getSubtitleDetails(item: Level) {
-      return [
-        item.language,
-        item.name && item.name !== item.language ? item.name : undefined,
-        item.characteristics,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-    }
-
-    const footerMessage = [
-      !canDownload && encryptionBlocked
-        ? "Download blocked by encryption."
-        : null,
-      !canDownload && inspectionPending ? "Checking encryption..." : null,
+  function videoDetails(item: Level) {
+    return [
+      item.width && item.height ? `${item.width}×${item.height}` : undefined,
+      item.bitrate ? `${(item.bitrate / 1024 / 1024).toFixed(1)} mbps` : undefined,
+      item.fps ? `${item.fps} fps` : undefined,
     ]
       .filter(Boolean)
       .join(" · ");
-
-    return (
-      <>
-        <ScrollArea className="h-[calc(100vh-4rem)]">
-          <div className="flex flex-col gap-4 p-1 pb-28">
-            {playlist && (
-              <Card className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <PlayCircle className="h-4 w-4 text-muted-foreground" />
-                    Preview
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="gap-1"
-                    onClick={() => setShowPreview((prev) => !prev)}
-                  >
-                    {showPreview ? "Hide" : "Show"}
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${
-                        showPreview ? "rotate-180" : ""
-                      }`}
-                    />
-                  </Button>
-                </div>
-                {showPreview && (
-                  <PlaylistPreview playlist={playlist} status={status} />
-                )}
-              </Card>
-            )}
-
-            <Card className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 w-full h-[36.5px]">
-                <div className="flex items-center gap-2">
-                  <Gauge className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">Estimated size</span>
-                </div>
-                <div className="text-sm font-semibold">
-                  {estimate?.expectedBytes !== undefined
-                    ? `~${formatBytes(estimate.expectedBytes)}`
-                    : "—"}
-                </div>
-              </div>
-            </Card>
-
-            {videoLevels.length > 0 && (
-              <Card className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Video className="h-4 w-4" /> Video
-                  </div>
-                  <div className="flex-1 min-w-[200px] border rounded-md">
-                    <select
-                      className="w-full p-2 text-sm bg-background text-foreground border-r-8 border-r-transparent"
-                      value={selectedVideoId ?? ""}
-                      onChange={(e) => handleSelectVideo(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        Select video quality
-                      </option>
-                      {videoLevels.map((item) => {
-                        const details = getVideoDetails(item);
-                        return (
-                          <option key={item.id} value={item.id}>
-                            {details || item.id}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    disabled={!selectedVideo?.uri}
-                    onClick={() => {
-                      if (!selectedVideo?.uri) return;
-                      if (copyTimeout.current)
-                        clearTimeout(copyTimeout.current);
-                      void navigator.clipboard?.writeText(selectedVideo.uri);
-                      setCopied("video");
-                      copyTimeout.current = setTimeout(
-                        () => setCopied(null),
-                        1200
-                      );
-                    }}
-                    aria-label="Copy video URL"
-                  >
-                    <Clipboard className="h-4 w-4" />
-                  </Button>
-                  {copied === "video" && (
-                    <span className="text-[11px] text-muted-foreground">
-                      Copied
-                    </span>
-                  )}
-                </div>
-              </Card>
-            )}
-
-            {audioLevels.length > 0 && (
-              <Card className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Music2 className="h-4 w-4" /> Audio
-                  </div>
-                  <div className="flex-1 min-w-[200px] border rounded-md">
-                    <select
-                      className="w-full p-2 text-sm bg-background text-foreground border-r-8 border-r-transparent"
-                      value={selectedAudioId ?? ""}
-                      onChange={(e) => handleSelectAudio(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        Select audio track
-                      </option>
-                      {audioLevels.map((item) => {
-                        const details = getAudioDetails(item);
-                        return (
-                          <option key={item.id} value={item.id}>
-                            {details || item.id}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    disabled={!selectedAudio?.uri}
-                    onClick={() => {
-                      if (!selectedAudio?.uri) return;
-                      if (copyTimeout.current)
-                        clearTimeout(copyTimeout.current);
-                      void navigator.clipboard?.writeText(selectedAudio.uri);
-                      setCopied("audio");
-                      copyTimeout.current = setTimeout(
-                        () => setCopied(null),
-                        1200
-                      );
-                    }}
-                    aria-label="Copy audio URL"
-                  >
-                    <Clipboard className="h-4 w-4" />
-                  </Button>
-                  {copied === "audio" && (
-                    <span className="text-[11px] text-muted-foreground">
-                      Copied
-                    </span>
-                  )}
-                </div>
-              </Card>
-            )}
-
-            {subtitleLevels.length > 0 && (
-              <Card className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Subtitles className="h-4 w-4" /> Subtitles / CC
-                  </div>
-                  <div className="flex-1 min-w-[200px] border rounded-md">
-                    <select
-                      className="w-full p-2 text-sm bg-background text-foreground border-r-8 border-r-transparent"
-                      value={selectedSubtitleId ?? ""}
-                      onChange={(e) => onSelectSubtitle(e.target.value)}
-                    >
-                      <option value="">No subtitles</option>
-                      {subtitleLevels.map((item) => {
-                        const details = getSubtitleDetails(item);
-                        return (
-                          <option key={item.id} value={item.id}>
-                            {details || item.id}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    disabled={!selectedSubtitle?.uri}
-                    onClick={() => {
-                      if (!selectedSubtitle?.uri) return;
-                      if (copyTimeout.current)
-                        clearTimeout(copyTimeout.current);
-                      void navigator.clipboard?.writeText(selectedSubtitle.uri);
-                      setCopied("subtitle");
-                      copyTimeout.current = setTimeout(
-                        () => setCopied(null),
-                        1200
-                      );
-                    }}
-                    aria-label="Copy subtitles URL"
-                  >
-                    <Clipboard className="h-4 w-4" />
-                  </Button>
-                  {copied === "subtitle" && (
-                    <span className="text-[11px] text-muted-foreground">
-                      Copied
-                    </span>
-                  )}
-                </div>
-              </Card>
-            )}
-          </div>
-        </ScrollArea>
-        <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-background/95 px-3 py-2 text-[12px] shadow-md backdrop-blur">
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => onBack?.()}
-              className="min-w-[88px]"
-            >
-              Back
-            </Button>
-            <Button
-              size="sm"
-              variant="default"
-              disabled={!canDownload}
-              onClick={onDownload}
-              className="min-w-[132px]"
-            >
-              Start download
-            </Button>
-          </div>
-        </div>
-      </>
-    );
   }
 
-  return null;
+  function audioDetails(item: Level) {
+    return [
+      item.language,
+      item.name && item.name !== item.language ? item.name : undefined,
+      item.channels ? `${item.channels}ch` : undefined,
+      item.bitrate ? `${(item.bitrate / 1024 / 1024).toFixed(1)} mbps` : undefined,
+      item.isDefault ? "default" : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  function subtitleDetails(item: Level) {
+    return [
+      item.language,
+      item.name && item.name !== item.language ? item.name : undefined,
+      item.characteristics,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 p-3 text-xs">
+      {videoLevels.length > 0 && (
+        <Row icon={<Video className="h-3.5 w-3.5" />} label="Video">
+          <select
+            className="flex-1 h-8 px-2 text-xs bg-background border rounded-md min-w-0"
+            value={selectedVideoId ?? ""}
+            onChange={(e) => onSelectVideo(e.target.value)}
+          >
+            {videoLevels.map((item) => (
+              <option key={item.id} value={item.id}>
+                {videoDetails(item) || item.id}
+              </option>
+            ))}
+          </select>
+          <CopyButton
+            onClick={() => copy(selectedVideo?.uri, "video")}
+            disabled={!selectedVideo?.uri}
+            copied={copied === "video"}
+          />
+        </Row>
+      )}
+
+      {audioLevels.length > 0 && (
+        <Row icon={<Music2 className="h-3.5 w-3.5" />} label="Audio">
+          <select
+            className="flex-1 h-8 px-2 text-xs bg-background border rounded-md min-w-0"
+            value={selectedAudioId ?? ""}
+            onChange={(e) => onSelectAudio(e.target.value)}
+          >
+            {audioLevels.map((item) => (
+              <option key={item.id} value={item.id}>
+                {audioDetails(item) || item.id}
+              </option>
+            ))}
+          </select>
+          <CopyButton
+            onClick={() => copy(selectedAudio?.uri, "audio")}
+            disabled={!selectedAudio?.uri}
+            copied={copied === "audio"}
+          />
+        </Row>
+      )}
+
+      {subtitleLevels.length > 0 && (
+        <Row icon={<Subtitles className="h-3.5 w-3.5" />} label="CC">
+          <select
+            className="flex-1 h-8 px-2 text-xs bg-background border rounded-md min-w-0"
+            value={selectedSubtitleId ?? ""}
+            onChange={(e) => onSelectSubtitle(e.target.value)}
+          >
+            <option value="">—</option>
+            {subtitleLevels.map((item) => (
+              <option key={item.id} value={item.id}>
+                {subtitleDetails(item) || item.id}
+              </option>
+            ))}
+          </select>
+          <CopyButton
+            onClick={() => copy(selectedSubtitle?.uri, "subtitle")}
+            disabled={!selectedSubtitle?.uri}
+            copied={copied === "subtitle"}
+          />
+        </Row>
+      )}
+
+      <div className="flex items-center justify-between pt-1">
+        <span className="text-[11px] text-muted-foreground">
+          {estimate?.expectedBytes !== undefined
+            ? `~${formatBytes(estimate.expectedBytes)}`
+            : ""}
+        </span>
+        <Button
+          size="sm"
+          variant="default"
+          disabled={!canDownload}
+          onClick={onDownload}
+        >
+          {inspectionPending
+            ? t("videos.checkingEncryption")
+            : encryptionBlocked
+            ? t("videos.encryptionBlocked")
+            : t("videos.download")}
+        </Button>
+      </div>
+    </div>
+  );
 };
+
+const Row = ({
+  icon,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 w-14 shrink-0 text-muted-foreground">
+      {icon}
+      <span className="text-[11px]">{label}</span>
+    </div>
+    {children}
+  </div>
+);
+
+const CopyButton = ({
+  onClick,
+  disabled,
+  copied,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  copied?: boolean;
+}) => (
+  <Button
+    type="button"
+    size="icon"
+    variant="ghost"
+    className="h-8 w-8 shrink-0"
+    disabled={disabled}
+    onClick={onClick}
+    aria-label="Copy URL"
+  >
+    <Clipboard className={`h-3.5 w-3.5 ${copied ? "text-primary" : ""}`} />
+  </Button>
+);
 
 export default PlaylistView;

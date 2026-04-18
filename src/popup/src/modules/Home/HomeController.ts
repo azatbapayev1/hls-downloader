@@ -7,22 +7,33 @@ import {
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+interface ReturnType {
+  playlists: Playlist[];
+  clearPlaylists: () => void;
+  directURI: string;
+  setDirectURI: (uri: string) => void;
+  addDirectPlaylist: () => void;
+  showAddUrl: boolean;
+  toggleAddUrl: () => void;
+}
+
 function isPlaylist(playlist: Playlist | null): playlist is Playlist {
   return playlist !== null;
 }
 
-const useSnifferController = () => {
-  const [currentPlaylistId, setCurrentPlaylistId] = useState<
-    string | undefined
-  >(undefined);
-  const [filter, setFilter] = useState("");
+const useHomeController = (): ReturnType => {
   const [directURI, setDirectURI] = useState("");
-  const [currentDirectURI, setCurrentDirectURI] = useState("");
+  const [showAddUrl, setShowAddUrl] = useState(false);
   const dispatch = useDispatch();
+
   const playlistsRecord = useSelector<
     RootState,
     Record<string, Playlist | null>
   >((state) => state.playlists.playlists);
+  const playlistsStatusRecord = useSelector<
+    RootState,
+    Record<string, PlaylistStatus | null>
+  >((state) => state.playlists.playlistsStatus);
 
   function clearPlaylists() {
     dispatch(levelsSlice.actions.clear());
@@ -30,7 +41,7 @@ const useSnifferController = () => {
   }
 
   function addDirectPlaylist() {
-    setCurrentDirectURI(directURI);
+    if (!directURI) return;
     dispatch(
       playlistsSlice.actions.addPlaylist({
         id: directURI,
@@ -39,25 +50,29 @@ const useSnifferController = () => {
         initiator: "Direct",
       })
     );
+    setDirectURI("");
+    setShowAddUrl(false);
   }
 
   const playlists = Object.values(playlistsRecord)
     .filter(isPlaylist)
-    .filter(({ uri }) => uri === currentDirectURI);
+    .filter(
+      (playlist) =>
+        playlistsStatusRecord[playlist.id]?.status === "ready" ||
+        playlist.initiator === "Direct"
+    );
 
   playlists.sort((a, b) => b.createdAt - a.createdAt);
 
   return {
-    filter,
-    clearPlaylists,
-    setFilter,
-    setCurrentPlaylistId,
     playlists,
-    currentPlaylistId,
-    addDirectPlaylist,
+    clearPlaylists,
     directURI,
     setDirectURI,
+    addDirectPlaylist,
+    showAddUrl,
+    toggleAddUrl: () => setShowAddUrl((v) => !v),
   };
 };
 
-export default useSnifferController;
+export default useHomeController;

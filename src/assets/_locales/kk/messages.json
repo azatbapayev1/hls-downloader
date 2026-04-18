@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Курс жүктеуші",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Курстардағы бейнелерді бір рет басумен жүктеңіз. Қарапайым интерфейс, орыс, қазақ және ағылшын тілдеріне қолдау.",
+    "description": "Extension description"
+  }
+}

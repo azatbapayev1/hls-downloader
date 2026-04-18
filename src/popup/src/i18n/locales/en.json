@@ -1,0 +1,82 @@
+{
+  "header": {
+    "title": "Course Downloader",
+    "settings": "Settings",
+    "language": "Language"
+  },
+  "language": {
+    "ru": "Русский",
+    "kk": "Қазақша",
+    "en": "English"
+  },
+  "videos": {
+    "empty": "No videos found",
+    "emptyHint": "Open a course page with a video — it will appear here automatically.",
+    "download": "Download",
+    "downloading": "Downloading…",
+    "advanced": "Advanced",
+    "hideAdvanced": "Hide",
+    "addUrl": "Add URL",
+    "pasteUrl": "Paste a .m3u8 link",
+    "add": "Add",
+    "directSource": "Direct link",
+    "detectedSource": "Source",
+    "detectedAt": "Found at {{time}}",
+    "copyUrl": "Copy URL",
+    "copied": "Copied",
+    "clear": "Clear",
+    "encryptionBlocked": "DRM-protected — download not possible.",
+    "checkingEncryption": "Checking encryption…",
+    "loading": "Loading…",
+    "preparing": "Preparing…"
+  },
+  "job": {
+    "init": "Preparing",
+    "queued": "Queued",
+    "downloading": "Downloading",
+    "ready": "Ready",
+    "saving": "Saving…",
+    "error": "Error",
+    "done": "Saved",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "retry": "Retry",
+    "saveAs": "Save as…",
+    "fragments": "{{done}} / {{total}} fragments",
+    "failed": "Download failed. Retry or remove.",
+    "stored": "{{size}} stored",
+    "notStored": "Not stored yet"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Interface language",
+    "languageHint": "Changes immediately",
+    "preferredAudio": "Preferred audio language",
+    "preferredAudioHint": "Used to auto-pick audio when available",
+    "audioAuto": "Auto (no preference)",
+    "audioRu": "Russian",
+    "audioKk": "Kazakh",
+    "audioEn": "English",
+    "activeDownloads": "Active downloads",
+    "activeDownloadsHint": "How many jobs run at once",
+    "unlimited": "Unlimited",
+    "concurrency": "Fragment concurrency",
+    "concurrencyHint": "Number of fragments fetched in parallel",
+    "fetchAttempts": "Fetch attempts",
+    "fetchAttemptsHint": "Retry count per fragment request",
+    "saveDialog": "Save dialog",
+    "saveDialogHint": "Ask for a location before saving files",
+    "autoDelete": "Auto delete after save",
+    "autoDeleteHint": "Remove downloaded data after saving",
+    "close": "Close",
+    "credits": "Open source. Based on HLS Downloader."
+  },
+  "storage": {
+    "low": "Low storage",
+    "using": "Using {{used}}",
+    "free": "{{free}} free",
+    "clean": "Clean now",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  }
+}

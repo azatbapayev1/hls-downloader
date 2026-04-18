@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Course Downloader",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Download course videos in one click. Simple interface, supports Russian, Kazakh, and English.",
+    "description": "Extension description"
+  }
+}

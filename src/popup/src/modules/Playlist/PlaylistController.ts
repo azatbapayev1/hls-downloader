@@ -7,10 +7,8 @@ import {
   ILevelInspectionsState,
   IPlaylistPreferencesState,
 } from "@hls-downloader/core/lib/store/slices";
-import { useCallback, useContext } from "react";
+import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RouterContext } from "../Navbar/RouterContext";
-import { TabOptions } from "../Navbar/types";
 
 interface ReturnType {
   status: PlaylistStatus | null;
@@ -29,8 +27,6 @@ interface ReturnType {
 }
 
 const usePlaylistController = ({ id }: { id: string }): ReturnType => {
-  const { setTab } = useContext(RouterContext);
-
   const dispatch = useDispatch();
 
   const status = useSelector<RootState, PlaylistStatus | null>(
@@ -64,9 +60,8 @@ const usePlaylistController = ({ id }: { id: string }): ReturnType => {
           subtitleLevelID,
         })
       );
-      setTab(TabOptions.DOWNLOADS);
     },
-    [dispatch, setTab]
+    [dispatch]
   );
   return {
     status,

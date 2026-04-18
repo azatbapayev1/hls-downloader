@@ -28,6 +28,10 @@ export interface ISetAutoDeleteAfterSavePayload {
   autoDeleteAfterSave: boolean;
 }
 
+export interface ISetLanguagePayload {
+  language: string | null;
+}
+
 export interface IConfigState {
   concurrency: number;
   saveDialog: boolean;
@@ -35,6 +39,7 @@ export interface IConfigState {
   preferredAudioLanguage: string | null;
   maxActiveDownloads: number;
   autoDeleteAfterSave: boolean;
+  language: string | null;
 }
 
 interface IConfigReducers {
@@ -62,6 +67,7 @@ interface IConfigReducers {
     IConfigState,
     PayloadAction<ISetAutoDeleteAfterSavePayload>
   >;
+  setLanguage: CaseReducer<IConfigState, PayloadAction<ISetLanguagePayload>>;
   [key: string]: CaseReducer<IConfigState, PayloadAction<any>>;
 }
 
@@ -72,6 +78,7 @@ export const initialConfigState: IConfigState = {
   preferredAudioLanguage: null,
   maxActiveDownloads: 0,
   autoDeleteAfterSave: false,
+  language: null,
 };
 
 export const configSlice: Slice<IConfigState, IConfigReducers, "config"> =
@@ -105,6 +112,9 @@ export const configSlice: Slice<IConfigState, IConfigReducers, "config"> =
         action: PayloadAction<ISetAutoDeleteAfterSavePayload>
       ) {
         state.autoDeleteAfterSave = action.payload.autoDeleteAfterSave;
+      },
+      setLanguage(state, action: PayloadAction<ISetLanguagePayload>) {
+        state.language = action.payload.language;
       },
     },
   });

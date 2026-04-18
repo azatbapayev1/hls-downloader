@@ -22,6 +22,11 @@ async function run() {
     recursive: true,
   });
 
+  // Copy localized manifest strings (_locales/<lang>/messages.json)
+  await cp(path.join(assetsDir, "_locales"), path.join(distDir, "_locales"), {
+    recursive: true,
+  });
+
   // Copy manifest for the selected target
   if (process.env.NO_BLOCKLIST === "true") {
     const manifestContent = await import(path.join(assetsDir, manifestFile), {
